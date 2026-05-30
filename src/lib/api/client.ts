@@ -62,14 +62,15 @@ apiClient.interceptors.response.use(
           throw new Error('No refresh token available');
         }
 
-        const response = await axios.post<ApiResponse<{ accessToken: string; refreshToken: string }>>(
+        const response = await axios.post<ApiResponse<{ access_token: string; refresh_token: string }>>(
           `${API_BASE_URL}/api/v1/auth/refresh`,
-          { refreshToken: refresh }
+          { refresh_token: refresh }
         );
 
         if (response.data.success && response.data.data) {
-          setTokens(response.data.data.accessToken, response.data.data.refreshToken);
-          originalRequest.headers.Authorization = `Bearer ${response.data.data.accessToken}`;
+          const { access_token, refresh_token } = response.data.data;
+          setTokens(access_token, refresh_token);
+          originalRequest.headers.Authorization = `Bearer ${access_token}`;
           return apiClient(originalRequest);
         }
       } catch (refreshError) {
